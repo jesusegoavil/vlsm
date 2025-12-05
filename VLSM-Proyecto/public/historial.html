@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Historial</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+<div class="card">
+  <h2>Historial guardado</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>IP Base</th>
+        <th>Prefijo</th>
+        <th>Subredes</th>
+        <th>Fecha</th>
+      </tr>
+    </thead>
+    <tbody id="tablaHistorial"></tbody>
+  </table>
+
+  <a class="link" href="vlsm.html">Volver</a>
+</div>
+
+<script>
+async function cargar() {
+  const res = await fetch("/historial");
+  const data = await res.json();
+
+  const tbody = document.getElementById("tablaHistorial");
+  tbody.innerHTML = "";
+
+  data.forEach(row => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${row.ipBase}</td>
+        <td>${row.prefijo}</td>
+        <td>${row.subredes}</td>
+        <td>${row.fecha}</td>
+      </tr>
+    `;
+  });
+}
+
+cargar();
+</script>
+
+</body>
+</html>

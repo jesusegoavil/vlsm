@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+    <div class="card" id="loginSection">
+        <h2>Iniciar Sesión</h2>
+        <input type="text" id="loginUser" placeholder="Usuario">
+        <input type="password" id="loginPass" placeholder="Contraseña">
+        <button onclick="login()">Ingresar</button>
+        <p class="link" onclick="showRegister()">¿No tienes cuenta? Registrar</p>
+    </div>
+
+    <div class="card" id="registerSection" style="display:none;">
+        <h2>Registrar</h2>
+        <input type="text" id="regUser" placeholder="Nuevo Usuario">
+        <input type="password" id="regPass" placeholder="Nueva Contraseña">
+        <button onclick="register()">Crear Cuenta</button>
+        <p class="link" onclick="showLogin()">¿Ya tienes cuenta? Iniciar Sesión</p>
+    </div>
+
+<script>
+    function showRegister() {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("registerSection").style.display = "block";
+    }
+
+    function showLogin() {
+        document.getElementById("registerSection").style.display = "none";
+        document.getElementById("loginSection").style.display = "block";
+    }
+
+    function register() {
+        const user = document.getElementById("regUser").value;
+        const pass = document.getElementById("regPass").value;
+
+        if (!user || !pass) {
+            alert("Complete todos los campos.");
+            return;
+        }
+
+        // Guardar usuario y contraseña en localStorage
+        localStorage.setItem("user", user);
+        localStorage.setItem("pass", pass);
+
+        // Datos de ejemplo para VLSM
+        const ejemploVLSM = [
+            {sr:1, hosts:50, red:"192.168.1.0", mascara:"255.255.255.192", primera:"192.168.1.1", ultima:"192.168.1.62", broadcast:"192.168.1.63"},
+            {sr:2, hosts:30, red:"192.168.1.64", mascara:"255.255.255.224", primera:"192.168.1.65", ultima:"192.168.1.94", broadcast:"192.168.1.95"}
+        ];
+        localStorage.setItem("vlsmResultados", JSON.stringify(ejemploVLSM));
+
+        alert("Registro exitoso, ahora inicia sesión.");
+        showLogin();
+    }
+
+    function login() {
+        const user = document.getElementById("loginUser").value;
+        const pass = document.getElementById("loginPass").value;
+
+        if (user === localStorage.getItem("user") && pass === localStorage.getItem("pass")) {
+            window.location.href = "vlsm.html"; 
+        } else {
+            alert("Usuario o contraseña incorrectos.");
+        }
+    }
+</script>
+
+</body>
+</html>

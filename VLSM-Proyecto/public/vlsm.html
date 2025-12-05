@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora VLSM</title>
+<link rel="stylesheet" href="estilo.css">
+
+</head>
+<body>
+
+<!-- Header con botón de cerrar sesión -->
+<div class="header">
+    <h2>Calculadora VLSM</h2>
+    <button onclick="cerrarSesion()" style="padding:5px 10px; background:red; color:white; border:none;">Cerrar Sesión</button>
+</div>
+
+<!-- Formulario de red base -->
+<div>
+    <input type="text" id="ipBase" placeholder="IP de red base (ej: 192.168.1.0)">
+    <input type="number" id="prefijoBase" placeholder="Prefijo (ej: 24)">
+    <input type="number" id="numSubredes" placeholder="Número de subredes">
+    <button onclick="crearInputs()">Crear Subredes</button>
+</div>
+
+<!-- Contenedor para los inputs de subredes -->
+<div id="subredesContainer"></div>
+
+<!-- Botón para calcular VLSM -->
+<div>
+    <button onclick="calcularVLSM()">Calcular VLSM</button>
+</div>
+
+<!-- Tabla de resultados -->
+<table id="tablaVLSM">
+    <thead>
+        <tr>
+            <th>SR</th>
+            <th>Hosts</th>
+            <th>Red</th>
+            <th>Máscara</th>
+            <th>Primera usable</th>
+            <th>Última usable</th>
+            <th>Broadcast</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+// Verificar que el usuario haya iniciado sesión
+if(!localStorage.getItem("user")) {
+    alert("Debes iniciar sesión primero");
+    window.location.href = "index.html";
+}
+
+// Funciones de utilidad para IP
+function ipToNumber(ip){ return ip.split('.').reduce((acc, oct)=> acc*256 + parseInt(oct),0);}
+function numberToIp(num){ return [24,16,8,0].map(shift => (num >> shift) & 255).join('.');}
+function calcularMascara(hosts){
+    let bits = Math.ceil(Math.log2(hosts+2));
+    let mask = 32 - bits;
+    let mascara = [];
+    for(let i=3;i>=0;i--){
+        if(mask>=8){ mascara.push(255); mask-=8; }
+        else{ mascara.push(256 - Math.pow(2,8-mask)); mask=0; }
+    }
+    return mascara.join('.');
+}
+
+// Variables globales
+let subredes = [];
+let siguienteRed = null;
+
+// Crear inputs dinámicos según el número de subredes
+function crearInputs(){
+    const num = parseInt(document.getElementById("numSubredes").value);
+    const container = document.getElementById("subredesContainer");
+    container.innerHTML = ""; // Limpiar si ya hay
+    for(let i=1;i<=num;i++){
+        let div = document.createElement("div");
+        div.innerHTML = `
+            Subred ${i}: <input class="subredInput" type="number" placeholder="Cantidad de hosts" id="hosts${i}">
+        `;
+        container.appendChild(div);
+    }
+}
+
+// Calcular VLSM
+function calcularVLSM(){
+    const ipBase = document.getElementById("ipBase").value;
+    const prefijoBase = parseInt(document.getElementById("prefijoBase").value);
+    const numSubredes = parseInt(document.getElementById("numSubredes").value);
+    if(!ipBase || !prefijoBase || !numSubredes){ alert("Complete todos los campos"); return; }
+
+    siguienteRed = ipBase;
+    let tbody = document.querySelector("#tablaVLSM tbody");
+    tbody.innerHTML = "";
+
+    for(let i=1;i<=numSubredes;i++){
+        let hosts = parseInt(document.getElementById(`hosts${i}`).value);
+        if(!hosts){ alert(`Complete los hosts para la subred ${i}`); return; }
+
+        let redNum = ipToNumber(siguienteRed);
+        let bitsHost = Math.ceil(Math.log2(hosts+2));
+        let totalHosts = Math.pow(2, bitsHost);
+
+        let primera = numberToIp(redNum + 1);
+        let ultima = numberToIp(redNum + totalHosts - 2);
+        let broadcast = numberToIp(redNum + totalHosts - 1);
+        let mascara = calcularMascara(hosts);
+
+        let fila = `
+            <tr>
+                <td>${i}</td>
+                <td>${hosts}</td>
+                <td>${siguienteRed}</td>
+                <td>${mascara}</td>
+                <td>${primera}</td>
+                <td>${ultima}</td>
+                <td>${broadcast}</td>
+            </tr>
+        `;
+        tbody.insertAdjacentHTML('beforeend', fila);
+
+        siguienteRed = numberToIp(redNum + totalHosts); // Preparar siguiente red
+    }
+}
+
+// Función para cerrar sesión
+function cerrarSesion() {
+    localStorage.removeItem("user");
+    localStorage.removeItem("pass");
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

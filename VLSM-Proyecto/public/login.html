@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Login</title></head>
+<body>
+  <h2>Iniciar sesión</h2>
+
+  <form id="formLogin">
+    <label>Usuario:</label><br>
+    <input id="usuario" name="usuario" required><br>
+    <label>Contraseña:</label><br>
+    <input id="password" name="password" type="password" required><br><br>
+    <button type="submit">Entrar</button>
+  </form>
+
+  <p id="mensaje"></p>
+
+<script>
+document.getElementById("formLogin").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const usuario = document.getElementById("usuario").value.trim();
+  const password = document.getElementById("password").value;
+
+  const out = document.getElementById("mensaje");
+  out.style.color = "black";
+  out.textContent = "Verificando...";
+
+  try {
+    const res = await fetch("/login", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ usuario, password })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      out.style.color = "green";
+      out.textContent = data.msg;
+      // redirigir o guardar sesión
+      setTimeout(() => { window.location.href = "vlsm.html"; }, 700);
+    } else {
+      out.style.color = "red";
+      out.textContent = data.msg || "Credenciales incorrectas";
+    }
+  } catch (err) {
+    out.style.color = "red";
+    out.textContent = "Error en el servidor";
+    console.error(err);
+  }
+});
+</script>
+</body>
+</html>
